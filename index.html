@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YSS Building Requests</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, neighbourly, quick — a note to the board, not a government form
+   IDEA: the building's own service desk card, set in a converted-factory loft
+   PICTURE: the form itself; the actual building (rose stucco, black steel grid windows) against SF sky as masthead
+   COLOUR and TYPE: brick red band, charcoal ink, warm concrete ground; Archivo, wide for headings
+   LAYOUT: one calm column, one step at a time, the email shown as a letter at the end */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f2efea,#171412);--card:light-dark(#fff,#221e1b);--ink:light-dark(#1f1b18,#eee8e1);
+  --muted:light-dark(#6a6159,#a89e94);--line:light-dark(#e1dbd3,#3a332d);--soft:light-dark(#f7f4f0,#2a2521);
+  --brick:light-dark(#9a4638,#f2a08c);--brickDeep:#7a2e1c;--sel:light-dark(#fbefe9,#45291f);
+  --warn:light-dark(#fff6e0,#2f2717);--warnLine:light-dark(#ecd28f,#6b5726)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.mast{--sky1:light-dark(#1b5aa1,#0b1430);--sky2:light-dark(#2f78c8,#16224a);--sky3:light-dark(#5aa5ea,#2a3566);background:linear-gradient(100deg,var(--sky1) 0%,var(--sky2) 55%,var(--sky3) 100%);}
+.mast .wl{fill:light-dark(#c27064,#6e3b34)}.mast .wr{fill:light-dark(#a5574b,#552c27)}.mast .cl{fill:light-dark(#cf8174,#7c443c)}.mast .cr{fill:light-dark(#b4645a,#603330)}
+.mast .ln{stroke:light-dark(#8a4238,#3d1f1b)}.mast .gl{fill:light-dark(#5d7f9e,#1f2a38)}.mast .gl.lit{fill:light-dark(#5d7f9e,#f2c46a)}
+.mast .sh{fill:light-dark(#2c3640,#151b22)}.mast .sh.lit{fill:light-dark(#2c3640,#e9b45c)}.mast .walk{fill:light-dark(#cfc8bd,#2c2a2e)}
+.mast .cloud{fill:light-dark(rgba(255,255,255,.8),transparent)}.mast .star{fill:light-dark(transparent,#fff)}.mast .moon{fill:light-dark(transparent,#f4ecd0)}
+.mast{color:#fff;position:relative;overflow:hidden}
+.mast svg{position:absolute;right:0;bottom:0;height:100%;width:min(480px,46%)}
+.mast .in{position:relative;max-width:760px;margin:0 auto;padding:clamp(28px,5vw,52px) 20px clamp(26px,4vw,44px)}
+.mast small{font-size:14px;opacity:.85;font-weight:500}
+h1{text-shadow:0 1px 2px rgba(0,0,0,.18);font-size:clamp(30px,5vw,44px);line-height:1.05;margin:6px 0 10px;font-weight:800;font-stretch:115%;text-wrap:balance;max-width:14ch}
+.mast p{margin:0;max-width:36ch;text-wrap:pretty;opacity:.92}
+main{max-width:760px;margin:0 auto;padding:22px 20px 60px}
+.step{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.step{animation:none}}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 14px;font-size:14px;color:var(--muted)}
+.back{background:none;border:0;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;padding:10px 0;display:inline-flex;gap:6px;align-items:center}
+h2{font-size:24px;line-height:1.15;margin:0 0 4px;font-stretch:110%;font-weight:750}
+h3{font-size:14px;font-weight:650;color:var(--muted);margin:26px 0 10px}
+.lede{color:var(--muted);margin:0 0 18px;text-wrap:pretty}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{display:flex;gap:14px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;color:inherit;font:inherit;transition:border-color .15s,background .15s,transform .15s}
+.tile:hover{border-color:var(--brick);transform:translateY(-1px)}
+.tile:focus-visible,.btn:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.back:focus-visible{outline:3px solid color-mix(in srgb,var(--brick) 45%,transparent);outline-offset:2px}
+.ico{flex:none;width:40px;height:40px;border-radius:10px;background:var(--sel);color:var(--brick);display:grid;place-items:center}
+.ico svg{width:22px;height:22px}
+.tile b{display:block;font-weight:650;line-height:1.3}
+.tile small{display:block;font-size:14px;color:var(--muted);margin-top:2px;line-height:1.4}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,26px);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.fld{display:block}.fld.wide{grid-column:1/-1}
+.fld>span{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+input[type=text],input[type=email],input[type=tel],input[type=date],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 12px;min-height:46px}
+textarea{resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{border-color:var(--brick);outline:none}
+.note{font-size:14px;color:var(--muted);background:var(--soft);border-radius:10px;padding:12px 14px;margin-top:16px}
+.checks{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:4px}
+.check{display:flex;gap:9px;align-items:center;min-height:36px;cursor:pointer;font-size:15px}
+.check input{width:20px;height:20px;accent-color:var(--brick)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 15px;min-height:42px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--sel);border-color:var(--brick);color:var(--brick);font-weight:650}
+.chip:hover{border-color:var(--brick)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font:inherit;font-weight:650;font-size:16px;border-radius:10px;padding:13px 22px;min-height:48px;cursor:pointer;text-decoration:none;border:1px solid transparent}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn.primary:hover{background:var(--brick);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn svg{width:19px;height:19px}
+.letter{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.hdr{margin:0;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--soft);font-size:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px}
+.hdr dt{color:var(--muted)}.hdr dd{margin:0;overflow-wrap:anywhere;user-select:all}
+.hdr dd.subj{font-weight:650}
+.body{padding:20px;white-space:pre-wrap;font-size:16px;line-height:1.6}
+.alert{background:var(--warn);border:1px solid var(--warnLine);border-radius:12px;padding:13px 16px;font-size:15px;margin-bottom:14px;display:flex;gap:10px}
+.alert svg{flex:none;width:20px;height:20px;margin-top:2px}
+.fine{font-size:14px;color:var(--muted);margin-top:12px}
+.hint{font-size:14px;color:var(--brick);margin:10px 0 0}
+.hint button{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+[hidden]{display:none!important}
+@media(max-width:600px){.tiles,.grid{grid-template-columns:minmax(0,1fr)}.mast{display:flex;flex-direction:column-reverse}.mast svg{position:relative;display:block;width:86%;height:auto;aspect-ratio:13/6;align-self:flex-end}.mast .in{padding-bottom:6px}.actions .btn{width:100%}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <svg viewBox="0 0 520 240" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
+    <defs>
+      <pattern id="pane" width="12" height="12" patternUnits="userSpaceOnUse">
+        <rect width="12" height="12" class="gl"/><path d="M0 .8H12M.8 0V12" stroke="#16181b" stroke-width="1.6"/>
+      </pattern>
+      <pattern id="paneLit" width="12" height="12" patternUnits="userSpaceOnUse">
+        <rect width="12" height="12" class="gl lit"/><path d="M0 .8H12M.8 0V12" stroke="#16181b" stroke-width="1.6"/>
+      </pattern>
+      <linearGradient id="glare" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <g id="win"><rect width="100" height="40" fill="url(#pane)"/><rect width="100" height="40" fill="url(#glare)"/><rect width="100" height="40" fill="none" stroke="#16181b" stroke-width="3"/></g>
+      <g id="winLit"><rect width="100" height="40" fill="url(#paneLit)"/><rect width="100" height="40" fill="url(#glare)"/><rect width="100" height="40" fill="none" stroke="#16181b" stroke-width="3"/></g>
+      <pattern id="shopF" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" class="sh"/></pattern>
+      <pattern id="shopL" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" class="sh lit"/></pattern>
+      <g id="shop"><rect width="100" height="46" fill="url(#shopF)"/><path d="M33 0v46M66 0v46" stroke="#16181b" stroke-width="2"/><rect width="100" height="46" fill="none" stroke="#16181b" stroke-width="3"/></g>
+      <g id="shopLit"><rect width="100" height="46" fill="url(#shopL)"/><path d="M33 0v46M66 0v46" stroke="#16181b" stroke-width="2"/><rect width="100" height="46" fill="none" stroke="#16181b" stroke-width="3"/></g>
+    </defs>
+    <g class="cloud"><ellipse cx="120" cy="22" rx="34" ry="9"/><ellipse cx="146" cy="16" rx="22" ry="9"/></g>
+    <g class="star"><circle cx="20" cy="14" r="1.2"/><circle cx="70" cy="28" r="1"/><circle cx="196" cy="10" r="1.3"/><circle cx="250" cy="24" r="1"/><circle cx="330" cy="12" r="1.2"/><circle cx="410" cy="26" r="1"/><circle cx="470" cy="9" r="1.3"/><circle cx="505" cy="22" r="1"/></g>
+    <circle cx="150" cy="20" r="9" class="moon"/>
+    <rect x="40" y="48" width="262" height="186" class="wl"/>
+    <rect x="302" y="48" width="218" height="186" class="wr"/>
+    <rect x="34" y="36" width="270" height="14" class="cl"/><rect x="304" y="36" width="216" height="14" class="cr"/>
+    <path d="M34 50h486" stroke="#8a4238" stroke-width="3" class="ln"/>
+    <g fill="#2f6fb5" stroke="#d9b45a" stroke-width="1.5"><circle cx="114" cy="62" r="4.5"/><circle cx="236" cy="62" r="4.5"/><circle cx="380" cy="62" r="4.5"/><circle cx="483" cy="62" r="4.5"/></g>
+    <use href="#winLit" x="64" y="72"/><use href="#win" x="186" y="72"/><use href="#win" x="330" y="72"/><use href="#winLit" x="446" y="72"/>
+    <use href="#win" x="64" y="126"/><use href="#winLit" x="186" y="126"/><use href="#winLit" x="330" y="126"/><use href="#win" x="446" y="126"/>
+    <path d="M324 166h112M324 158h112M324 112h112M324 104h112M326 158v8M352 158v8M380 158v8M408 158v8M434 158v8M326 104v8M352 104v8M380 104v8M408 104v8M434 104v8M424 112l-16 46" stroke="#16181b" stroke-width="1.8" fill="none"/>
+    <path d="M40 176h480" stroke="#8a4238" stroke-width="2" opacity=".6" class="ln"/>
+    <use href="#shop" x="64" y="184"/><use href="#shopLit" x="186" y="184"/><use href="#shop" x="330" y="184"/><use href="#shop" x="446" y="184"/>
+    <rect x="0" y="230" width="520" height="10" class="walk"/>
+  </svg>
+  <div class="in">
+    <small>York Street Studios HOA</small>
+    <h1>Building requests</h1>
+    <p>Choose a topic and answer a few questions. This page drafts an email to the HOA board and building management for you to review and send.</p>
+  </div>
+</header>
+
+<main>
+  <!-- STEP 1 -->
+  <section id="s1" class="step">
+    <div class="bar"><span>Step 1 of 3</span></div>
+    <h2>What’s this about?</h2>
+    <p class="lede">Choose one to get the right questions.</p>
+    <div class="tiles" id="tilesNow"></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section id="s2" class="step" hidden>
+    <div class="bar"><button class="back" data-go="1">← All topics</button><span>Step 2 of 3</span></div>
+    <h2 id="s2title"></h2>
+    <p class="lede">Every field is optional. Fill in what you know.</p>
+    <div class="card">
+      <div class="grid" id="topicFields"></div>
+      <div id="attachWrap" hidden>
+        <h3 style="margin-top:22px">I’ll attach</h3>
+        <div class="checks" id="attachList"></div>
+      </div>
+      <div class="note" id="topicNote" hidden></div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:19px">About you</h2>
+      <p class="lede" style="margin-bottom:16px;font-size:15px">This goes in your sign-off so the board knows who’s writing.</p>
+      <div class="grid">
+        <label class="fld"><span>Unit</span><input type="text" id="me-unit" placeholder="204" autocomplete="off"></label>
+        <label class="fld"><span>Your name</span><input type="text" id="me-name" placeholder="Alex Rivera" autocomplete="name"></label>
+        <label class="fld"><span>Email</span><input type="email" id="me-email" placeholder="alex@example.com" autocomplete="email"></label>
+        <label class="fld"><span>Phone</span><input type="tel" id="me-phone" placeholder="415-555-0100" autocomplete="tel"></label>
+        <div class="fld wide"><span>You are the…</span><div class="chips" id="roles" role="group" aria-label="Your role"></div></div>
+      </div>
+      <label class="check" style="margin-top:14px"><input type="checkbox" id="remember"> Remember my details on this device</label>
+    </div>
+    <div class="actions"><button class="btn primary" id="toReview">Preview email →</button></div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section id="s3" class="step" hidden>
+    <div class="bar"><button class="back" data-go="2">← Edit details</button><span>Step 3 of 3</span></div>
+    <h2>Your email is ready</h2>
+    <p class="lede">Have a look, then send it from your own email.</p>
+    <div class="alert" id="attachAlert" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.5l-8.4 8.4a5.5 5.5 0 0 1-7.8-7.8l8.8-8.8a3.7 3.7 0 0 1 5.2 5.2L10 18.3a1.8 1.8 0 0 1-2.6-2.6l8-8"/></svg>
+      <div id="attachAlertText"></div>
+    </div>
+    <div class="letter">
+      <dl class="hdr"><dt>To</dt><dd id="pTo"></dd><dt>Subject</dt><dd class="subj" id="pSubj"></dd></dl>
+      <div class="body" id="pBody"></div>
+    </div>
+    <p class="hint" id="whoHint" hidden>Tip: add your unit or name so the board knows who it’s from. <button data-go="2">Add it</button></p>
+    <div class="actions">
+      <a class="btn primary" id="send" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg>
+        Open in my email app</a>
+      <button class="btn ghost" id="copy">Copy message</button>
+    </div>
+    <p class="fine">If nothing opens, copy the message and paste it into a new email to the addresses above.</p>
+  </section>
+</main>
+
+<script>
+{
+// Addresses are stored in pieces so simple email scrapers reading the page source don't find them.
+const AT = String.fromCharCode(64);
+const TO = [['yorkstreetstudios-board', 'googlegroups', 'com'], ['jackie', 'trifectacommunities', 'com']].map(([u, d, t]) => u + AT + d + '.' + t);
+const ROLES = ['Owner', 'Tenant', 'Agent or escrow', 'Contractor', 'Other'];
+const I = { // icon paths (24x24, stroke)
+  wrench: 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z',
+  drop: 'M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z',
+  box: 'M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73zM12 22V12M3.3 7L12 12l8.7-5M7.5 4.27l9 5.15',
+  ruler: 'M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0zM14.5 12.5l2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2',
+  bell: 'M10.3 21a2 2 0 0 0 3.4 0M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.4 6-2.7 7.3',
+  key: 'M15.5 7.5l2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4M21 2l-9.6 9.6M7.5 22a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11z',
+  search: 'M21 21l-4.3-4.3M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z'
+};
+const opt = (f, v) => { const o = (f.o || []).find(o => (Array.isArray(o) ? o[0] : o) === v); return Array.isArray(o) ? o[1] : (v || '').toLowerCase(); };
+const longDate = d => d ? new Date(...d.split('-').map((n, i) => i === 1 ? n - 1 : +n)).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
+const shortDate = d => d ? new Date(...d.split('-').map((n, i) => i === 1 ? n - 1 : +n)).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+const withLic = (who, lic) => who ? who + (lic ? ` (CA lic. #${lic.replace(/^#/, '')})` : '') : (lic ? `CA lic. #${lic.replace(/^#/, '')}` : '');
+
+const FORMS = [
+  { id: 'maintenance', group: 'now', icon: I.wrench, title: 'Report a problem', subj: 'Maintenance issue',
+    blurb: 'Leaks, roof, freight elevator or common-area repairs.',
+    fields: [
+      { id: 'urgency', l: 'How urgent is it?', t: 'select', o: ['Routine', 'Soon — within a few days', 'Urgent — active leak or damage'] },
+      { id: 'cat', l: 'What kind of issue?', t: 'select', o: [['Plumbing or leak', 'a plumbing or leak issue'], ['Roof or skylight', 'a roof or skylight issue'], ['Freight elevator', 'a freight elevator issue'], ['Entry, hallways or stairs', 'a common-area issue'], ['Something else', 'an issue']] },
+      { id: 'where', l: 'Where is it?', ph: 'Living room skylight, 2nd floor hallway, front entry', wide: 1 },
+      { id: 'what', l: 'What’s going on?', t: 'area', ph: 'What you’re seeing, when it started, and whether it’s getting worse', wide: 1 }],
+    attach: ['photos or video'],
+    build: (v, u, p) => {
+      const urgent = /^Urgent/.test(v.urgency || '');
+      const what = v.cat ? p('cat') : 'an issue';
+      return { prefix: urgent ? 'URGENT: ' : '',
+        lead: `${urgent ? 'This is urgent. ' : ''}I’d like to report ${what}${v.where ? ` at ${v.where}` : u ? ` at ${u}` : ''}.`,
+        details: [['Urgency', urgent ? '' : v.urgency]], para: ['Details', v.what] };
+    } },
+  { id: 'water', group: 'now', icon: I.drop, title: 'Water shutoff', subj: 'Water shutoff request',
+    blurb: 'Schedule a shutoff so neighbors get notice.',
+    fields: [
+      { id: 'date', l: 'Shutoff date', t: 'date' },
+      { id: 'window', l: 'Time window', ph: '10 AM – 1 PM (2–4 hours)' },
+      { id: 'work', l: 'What’s being fixed?', ph: 'Replacing the kitchen sink shutoff valves', wide: 1 },
+      { id: 'plumber', l: 'Plumbing company', ph: 'Company name' },
+      { id: 'lic', l: 'CA license #', ph: '1045982' }],
+    attach: ['plumber’s certificate of insurance'],
+    note: 'Shutoffs that affect neighbors need <b>48–72 hours’ notice</b>. The plumber’s insurance certificate should name York Street Studios HOA as additional insured.',
+    build: (v, u) => ({ when: shortDate(v.date),
+      lead: `I’d like to schedule a water shutoff${v.date ? ` on ${longDate(v.date)}` : ''}${v.window ? `, ${v.window}` : ''}${u ? `, for work at ${u}` : ''}.`,
+      details: [['Work', v.work], ['Plumber', withLic(v.plumber, v.lic)]] }) },
+  { id: 'move', group: 'now', icon: I.box, title: 'Moving in or out', subj: 'Move / occupancy change',
+    blurb: 'Move dates, a sale closing or a new lease.',
+    fields: [
+      { id: 'kind', l: 'What’s happening?', t: 'select', o: [['Moving in', 'a move-in'], ['Moving out', 'a move-out'], ['New tenant', 'a new tenant moving in'], ['Sale closing', 'a sale closing']] },
+      { id: 'date', l: 'Date', t: 'date' },
+      { id: 'window', l: 'Moving hours', ph: '9 AM – 1 PM' },
+      { id: 'residents', l: 'Who will live there?', ph: 'Names of everyone in the unit' },
+      { id: 'offsite', l: 'Owner’s mailing address, if off-site', ph: 'Street, city, state, ZIP', wide: 1 },
+      { id: 'emergency', l: 'Emergency contact', ph: 'Name, relationship, phone', wide: 1 }],
+    attach: ['signed lease', 'closing statement'],
+    note: 'The freight elevator is for items only — please don’t ride in it. Pad or protect the hallways during your move.',
+    build: (v, u, p) => {
+      const moving = /^(Moving|New tenant)/.test(v.kind || '');
+      const lead = `I’m letting you know about ${v.kind ? p('kind') : 'an occupancy change'}${u ? ` at ${u}` : ''}${v.date ? ` on ${longDate(v.date)}` : ''}${v.window ? `, ${v.window}` : ''}.${moving ? ' We’ll use the freight elevator for items only and protect the hallways.' : ''}`;
+      return { when: shortDate(v.date), lead, details: [['Residents', v.residents], ['Off-site mailing address', v.offsite], ['Emergency contact', v.emergency]] };
+    } },
+  { id: 'remodel', group: 'now', icon: I.ruler, title: 'Remodel or renovation', subj: 'Remodel approval request',
+    blurb: 'Send plans, contractor and permit details for review.',
+    fields: [
+      { id: 'tier', l: 'Type of project', t: 'select', wide: 1, o: [['Cosmetic — paint, flooring, swapping fixtures in place', 'cosmetic updates'], ['Like-for-like — same spot, walls stay closed', 'a like-for-like replacement'], ['Bigger project — opening walls, wet-area tile, plumbing or electrical', 'a larger project with wall, plumbing, or electrical work']] },
+      { id: 'scope', l: 'What are you planning?', t: 'area', ph: 'Rooms involved, any wall openings, shower waterproofing, plumbing or electrical changes', wide: 1 },
+      { id: 'dates', l: 'Expected dates', ph: 'Jan 12 – Feb 20' },
+      { id: 'permit', l: 'SF building permit', t: 'select', o: ['Not needed (cosmetic only)', 'Applied, under review', 'Issued', 'Not sure yet'] },
+      { id: 'contractor', l: 'Contractor', ph: 'Company name' },
+      { id: 'lic', l: 'CA license #', ph: '987654' }],
+    attach: ['plans or sketches', 'contractor’s certificate of insurance'],
+    note: 'The board reviews plans and the contractor’s insurance certificate (naming York Street Studios HOA as additional insured) before work starts.',
+    build: (v, u, p) => ({
+      lead: `I’d like to request approval for a remodel${u ? ` at ${u}` : ''}${v.tier ? `: ${p('tier')}` : ''}.`,
+      details: [['Expected dates', v.dates], ['Contractor', withLic(v.contractor, v.lic)], ['Permit', v.permit]], para: ['Scope', v.scope] }) },
+  { id: 'contact', group: 'now', icon: I.key, title: 'Update contact info', subj: 'Contact info update',
+    blurb: 'Mailing address, emergency contact or key on file.',
+    fields: [
+      { id: 'owners', l: 'Owner name(s)', wide: 1 },
+      { id: 'occ', l: 'Who lives in the unit?', t: 'select', o: ['Owner-occupied', 'Rented to a tenant'] },
+      { id: 'key', l: 'Emergency key on file?', t: 'select', o: ['Yes', 'No', 'Not sure'] },
+      { id: 'mail', l: 'Mailing address', ph: 'Street, unit, city, state, ZIP', wide: 1 },
+      { id: 'mail2', l: 'Second mailing address', ph: 'Only if different' },
+      { id: 'notices', l: 'HOA notices by email?', t: 'select', o: ['Yes, by email', 'No, by mail'] },
+      { id: 'emergency', l: 'Emergency contact', ph: 'Name, relationship, phone', wide: 1 }],
+    build: (v, u) => ({
+      lead: `I’d like to update the contact information on file${u ? ` for ${u}` : ''}.`,
+      details: [['Owner(s)', v.owners], ['Occupancy', v.occ], ['Mailing address', v.mail], ['Second address', v.mail2], ['HOA notices', v.notices], ['Emergency key on file', v.key], ['Emergency contact', v.emergency]] }) },
+  { id: 'incident', group: 'now', icon: I.bell, title: 'Noise or incident', subj: 'Incident report',
+    blurb: 'Noise, off-hours construction or common-area damage.',
+    fields: [
+      { id: 'cat', l: 'What kind?', t: 'select', o: [['Noise or disturbance', 'a noise disturbance'], ['Construction outside allowed hours', 'construction outside allowed hours'], ['Damage to common areas', 'damage to a common area'], ['Something else', 'an incident']] },
+      { id: 'when', l: 'When?', ph: 'Nov 18, around 10:45 PM' },
+      { id: 'where', l: 'Where, or which unit?', ph: 'Unit 206, 3rd floor hallway, front entry', wide: 1 },
+      { id: 'what', l: 'What happened?', t: 'area', ph: 'Just the facts: what you saw or heard, and how long it lasted', wide: 1 }],
+    attach: ['photos, video, or audio'],
+    build: (v, u, p) => ({
+      lead: `I’d like to report ${v.cat ? p('cat') : 'an incident'}${v.where ? ` at ${v.where}` : ''}${v.when ? ` (${v.when})` : ''}.`,
+      details: [], para: ['What happened', v.what] }) },
+  { id: 'walkthrough', group: 'hidden', icon: I.search, title: 'Leak walk-through', subj: 'Leak walk-through scheduling',
+    blurb: 'Pick a time for the yearly kitchen and bath check.',
+    fields: [
+      { id: 'days', l: 'Days that work', ph: 'Weekday mornings, or Dec 4–6' },
+      { id: 'time', l: 'Time of day', t: 'select', o: ['Any time, I’m flexible', 'Morning (9 AM – noon)', 'Afternoon (1 – 4 PM)', 'Late afternoon (4 – 6:30 PM)'] },
+      { id: 'entry', l: 'How should we get in?', t: 'select', wide: 1, o: ['I’ll be home to let you in', 'Use my emergency key on file'] },
+      { id: 'notes', l: 'Anything you’d like checked?', t: 'area', ph: 'Slow drains, drips, skylight condensation', wide: 1 }],
+    note: 'You’ll always get 24 hours’ notice before anyone enters.',
+    build: (v, u) => ({
+      lead: `Here’s my availability for the annual leak walk-through${u ? ` at ${u}` : ''}.`,
+      details: [['Days', v.days], ['Time', v.time], ['Entry', v.entry]], para: ['Please check', v.notes] }) }
+];
+const ALIAS = { maintenance: 'maintenance', leak: 'maintenance', repair: 'maintenance', water: 'water', shutoff: 'water', move: 'move', move_in: 'move', move_out: 'move', remodel: 'remodel', architectural: 'remodel', incident: 'incident', noise: 'incident', violation: 'incident', contact: 'contact', keys: 'contact', walkthrough: 'walkthrough', leak_walkthrough: 'walkthrough' };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const S = { form: null, vals: {}, att: {}, role: '' };
+const cur = () => FORMS.find(f => f.id === S.form);
+const store = { get() { try { return JSON.parse(localStorage.getItem('yss-me') || 'null'); } catch (e) { return null; } },
+  set(v) { try { v ? localStorage.setItem('yss-me', JSON.stringify(v)) : localStorage.removeItem('yss-me'); } catch (e) {} } };
+
+const tile = f => `<button class="tile" data-form="${f.id}"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${f.icon}"/></svg></span><span><b>${esc(f.title)}</b><small>${esc(f.blurb)}</small></span></button>`;
+$('tilesNow').innerHTML = FORMS.filter(f => f.group === 'now').map(tile).join('');
+
+function renderRoles() {
+  $('roles').innerHTML = ROLES.map(r => `<button type="button" class="chip" aria-pressed="${S.role === r}" data-role="${esc(r)}">${esc(r)}</button>`).join('');
+}
+
+function fieldHTML(f, v) {
+  const id = 'f-' + f.id, val = v[f.id] ?? f.value ?? '';
+  let c;
+  if (f.t === 'select') c = `<select id="${id}" data-k="${f.id}"><option value="">Choose…</option>${f.o.map(o => { const l = Array.isArray(o) ? o[0] : o; return `<option${l === val ? ' selected' : ''}>${esc(l)}</option>`; }).join('')}</select>`;
+  else if (f.t === 'area') c = `<textarea id="${id}" data-k="${f.id}" rows="3" placeholder="${esc(f.ph || '')}">${esc(val)}</textarea>`;
+  else c = `<input type="${f.t === 'date' ? 'date' : 'text'}" id="${id}" data-k="${f.id}" value="${esc(val)}" placeholder="${esc(f.ph || '')}">`;
+  return `<label class="fld${f.wide ? ' wide' : ''}" for="${id}"><span>${esc(f.l)}</span>${c}</label>`;
+}
+
+function renderDetails() {
+  const f = cur(), v = S.vals[f.id] || (S.vals[f.id] = {});
+  f.fields.forEach(x => { if (x.value && v[x.id] == null) v[x.id] = x.value; });
+  $('s2title').textContent = f.title;
+  $('topicFields').innerHTML = f.fields.map(x => fieldHTML(x, v)).join('');
+  $('attachWrap').hidden = !f.attach;
+  $('attachList').innerHTML = (f.attach || []).map((a, i) => `<label class="check"><input type="checkbox" data-att="${i}"${S.att[f.id + i] ? ' checked' : ''}> ${esc(a.replace(/^./, c => c.toUpperCase()))}</label>`).join('');
+  $('topicNote').hidden = !f.note;
+  $('topicNote').innerHTML = f.note || '';
+}
+
+const fmtPhone = s => { const d = (s || '').replace(/\D/g, ''); const t = d.length === 11 && d[0] === '1' ? d.slice(1) : d; return t.length === 10 ? `${t.slice(0, 3)}-${t.slice(3, 6)}-${t.slice(6)}` : (s || '').trim(); };
+const unitLabel = u => !u ? '' : /^unit\b/i.test(u) ? u.replace(/^unit/i, 'Unit') : /^#?\d+[a-z]?$/i.test(u) ? `Unit ${u.replace('#', '').toUpperCase()}` : u;
+const me = () => ({ unit: $('me-unit').value.trim(), name: $('me-name').value.trim(), email: $('me-email').value.trim(), phone: fmtPhone($('me-phone').value), role: S.role });
+
+function compose() {
+  const f = cur(), v = S.vals[f.id] || {}, m = me(), u = unitLabel(m.unit);
+  const T = k => (v[k] || '').trim();
+  const vt = Object.fromEntries(f.fields.map(x => [x.id, T(x.id)]));
+  const r = f.build(vt, u, k => opt(f.fields.find(x => x.id === k), vt[k]));
+  const L = ['Hi YSS Board and management team,', '', r.lead];
+  const det = (r.details || []).filter(d => d[1]);
+  if (det.length) { L.push(''); det.forEach(([l, x]) => L.push(`${l}: ${x}`)); }
+  if (r.para && r.para[1]) L.push('', `${r.para[0]}:`, r.para[1]);
+  const att = (f.attach || []).filter((a, i) => S.att[f.id + i]);
+  if (att.length) L.push('', `Attached: ${att.join(', ')}.`);
+  L.push('', 'Thanks,');
+  [m.name, [u, m.role].filter(Boolean).join(' · '), [m.email, m.phone].filter(Boolean).join(' · ')].filter(Boolean).forEach(x => L.push(x));
+  const subject = (r.prefix || '') + [f.subj, u, r.when].filter(Boolean).join(' · ');
+  return { subject, body: L.join('\n'), att, anon: !u && !m.name };
+}
+
+let mail = null;
+function renderReview() {
+  mail = compose();
+  $('pTo').innerHTML = TO.map(a => `<span style="display:inline-block">${esc(a)}</span>`).join(', ');
+  $('pSubj').textContent = mail.subject;
+  $('pBody').textContent = mail.body;
+  $('send').href = `mailto:${TO.join(',')}?subject=${encodeURIComponent(mail.subject)}&body=${encodeURIComponent(mail.body)}`;
+  $('attachAlert').hidden = !mail.att.length;
+  $('attachAlertText').innerHTML = `<b>Remember to attach your ${esc(mail.att.join(' and '))}</b> in your email app before sending. This page can’t add files for you.`;
+  $('whoHint').hidden = !mail.anon;
+}
+
+function go(n) {
+  [1, 2, 3].forEach(i => $('s' + i).hidden = i !== n);
+  if (n === 2) renderDetails();
+  if (n === 3) {
+    const m = me(); store.set($('remember').checked ? m : null);
+    renderReview();
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-form],[data-go],[data-role]');
+  if (!t) return;
+  if (t.dataset.form) { S.form = t.dataset.form; go(2); }
+  else if (t.dataset.go) go(+t.dataset.go);
+  else if (t.dataset.role) { S.role = S.role === t.dataset.role ? '' : t.dataset.role; renderRoles(); }
+});
+$('topicFields').addEventListener('input', e => { const k = e.target.dataset.k; if (k) S.vals[S.form][k] = e.target.value; });
+$('attachList').addEventListener('change', e => { if (e.target.dataset.att != null) S.att[S.form + e.target.dataset.att] = e.target.checked; });
+$('me-phone').addEventListener('blur', e => { e.target.value = fmtPhone(e.target.value); });
+$('toReview').addEventListener('click', () => go(3));
+
+$('copy').addEventListener('click', async () => {
+  const btn = $('copy'), text = mail.body;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px';
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e2) {}
+    ta.remove();
+  }
+  btn.textContent = ok ? 'Copied ✓' : 'Select the text above to copy';
+  setTimeout(() => { btn.textContent = 'Copy message'; }, 2200);
+});
+
+// Restore remembered details, then honour ?form=, ?unit=, ?topic= links
+const saved = store.get();
+if (saved) {
+  $('me-unit').value = saved.unit || ''; $('me-name').value = saved.name || '';
+  $('me-email').value = saved.email || ''; $('me-phone').value = saved.phone || '';
+  S.role = saved.role || ''; $('remember').checked = true;
+}
+renderRoles();
+try {
+  const q = new URLSearchParams(location.search);
+  if (q.get('unit')) $('me-unit').value = q.get('unit').trim();
+  const fid = ALIAS[(q.get('form') || '').trim().toLowerCase()];
+  if (fid) { S.form = fid; go(2); }
+} catch (e) {}
+}
+</script>
+</body>
+</html>
