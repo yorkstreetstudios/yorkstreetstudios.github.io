@@ -371,7 +371,8 @@ function renderReview() {
   $('whoHint').hidden = !mail.anon;
 }
 
-function go(n) {
+function show(n) {
+  if (n > 1 && !cur()) n = 1;
   [1, 2, 3].forEach(i => $('s' + i).hidden = i !== n);
   if (n === 2) renderDetails();
   if (n === 3) {
@@ -381,11 +382,31 @@ function go(n) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+// Each view gets its own history entry (#water, #water-review), so the browser's
+// back and forward buttons move between steps.
+const hashFor = n => n === 1 ? '' : '#' + S.form + (n === 3 ? '-review' : '');
+const depth = () => (history.state && history.state.d) || 0;
+function go(n) {
+  try { history.pushState({ d: depth() + 1, n }, '', hashFor(n) || location.pathname + location.search); } catch (e) {}
+  show(n);
+}
+// In-page "back" links step back through history when they can, so they match the browser button.
+function goBack(n) {
+  if (depth() > 0 && history.state.n === n + 1) history.back(); else go(n);
+}
+function route() {
+  const m = location.hash.slice(1).match(/^([a-z]+)(-review)?$/);
+  const f = m && FORMS.find(x => x.id === m[1]);
+  if (f) S.form = f.id;
+  show(f ? (m[2] ? 3 : 2) : 1);
+}
+window.addEventListener('popstate', route);
+
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-form],[data-go],[data-role]');
   if (!t) return;
   if (t.dataset.form) { S.form = t.dataset.form; go(2); }
-  else if (t.dataset.go) go(+t.dataset.go);
+  else if (t.dataset.go) goBack(+t.dataset.go);
   else if (t.dataset.role) { S.role = S.role === t.dataset.role ? '' : t.dataset.role; renderRoles(); }
 });
 $('topicFields').addEventListener('input', e => { const k = e.target.dataset.k; if (k) S.vals[S.form][k] = e.target.value; });
@@ -418,8 +439,12 @@ try {
   const q = new URLSearchParams(location.search);
   if (q.get('unit')) $('me-unit').value = q.get('unit').trim();
   const fid = ALIAS[(q.get('form') || '').trim().toLowerCase()];
-  if (fid) { S.form = fid; go(2); }
+  if (fid) {
+    S.form = fid; q.delete('form');
+    history.replaceState({ d: 0, n: 2 }, '', location.pathname + (q.toString() ? '?' + q : '') + '#' + fid);
+  }
 } catch (e) {}
+route();
 }
 </script>
 </body>
