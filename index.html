@@ -55,6 +55,19 @@ h3{font-size:14px;font-weight:650;color:var(--muted);margin:26px 0 10px}
 input[type=text],input[type=email],input[type=tel],input[type=date],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 12px;min-height:46px}
 textarea{resize:vertical;line-height:1.5}
 input:focus,select:focus,textarea:focus{border-color:var(--brick);outline:none}
+.fld>.q{display:block;font-size:17px;font-weight:700;margin-bottom:10px}
+[data-q]+[data-q] .q{margin-top:8px}
+.opts{display:grid;gap:10px}.opts.row{grid-template-columns:repeat(3,minmax(0,1fr))}.opts.more{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;min-height:68px;cursor:pointer;transition:border-color .15s,background .15s}
+@media(hover:hover){.opt:hover{border-color:var(--brick)}}
+.opt[aria-pressed=true]{border-color:var(--brick);background:var(--sel);box-shadow:inset 0 0 0 1px var(--brick)}
+.opt .ico{width:44px;height:44px}.opt .ico svg{width:24px;height:24px}.opt.sm{min-height:54px;padding:10px 14px}.opt.sm .ico{width:34px;height:34px}.opt.sm .ico svg{width:19px;height:19px}
+.opt b{display:block;font-size:17px;line-height:1.25}.opt.sm b{font-size:15px}
+.opt small{display:block;font-size:14px;color:var(--muted);margin-top:2px;line-height:1.35}
+.opts.row .opt{flex-direction:column;align-items:flex-start;gap:0}
+.opt:focus-visible,.moreBtn:focus-visible{outline:3px solid color-mix(in srgb,var(--brick) 45%,transparent);outline-offset:2px}
+.moreBtn{margin-top:10px;background:none;border:1.5px dashed var(--line);border-radius:12px;width:100%;min-height:48px;font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
+@media(hover:hover){.moreBtn:hover{border-color:var(--brick)}}
 .note{font-size:14px;color:var(--muted);background:var(--soft);border-radius:10px;padding:12px 14px;margin-top:16px}
 .checks{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:4px}
 .check{display:flex;gap:9px;align-items:center;min-height:36px;cursor:pointer;font-size:15px}
@@ -62,7 +75,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brick);outline:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 15px;min-height:42px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--sel);border-color:var(--brick);color:var(--brick);font-weight:650}
-.chip:hover{border-color:var(--brick)}
+@media(hover:hover){.chip:hover{border-color:var(--brick)}}
 .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font:inherit;font-weight:650;font-size:16px;border-radius:10px;padding:13px 22px;min-height:48px;cursor:pointer;text-decoration:none;border:1px solid transparent}
 .btn.primary{background:var(--ink);color:var(--bg)}
@@ -83,7 +96,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brick);outline:none}
 .hint{font-size:14px;color:var(--brick);margin:10px 0 0}
 .hint button{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 [hidden]{display:none!important}
-@media(max-width:600px){.hdr{grid-template-columns:minmax(0,1fr);gap:0}.hdr dd{margin-bottom:8px}.hdr dd:last-child{margin-bottom:0}.addr{display:block}.tiles,.grid{grid-template-columns:minmax(0,1fr)}.mast{display:flex;flex-direction:column-reverse}.mast svg{position:relative;display:block;width:86%;height:auto;aspect-ratio:13/6;align-self:flex-end}.mast .in{padding-bottom:6px}.actions .btn{width:100%}}
+@media(max-width:600px){.opts.row,.opts.more{grid-template-columns:minmax(0,1fr)}.opts.row .opt{flex-direction:row;align-items:center;gap:10px}.hdr{grid-template-columns:minmax(0,1fr);gap:0}.hdr dd{margin-bottom:8px}.hdr dd:last-child{margin-bottom:0}.addr{display:block}.tiles,.grid{grid-template-columns:minmax(0,1fr)}.mast{display:flex;flex-direction:column-reverse}.mast svg{position:relative;display:block;width:86%;height:auto;aspect-ratio:13/6;align-self:flex-end}.mast .in{padding-bottom:6px}.actions .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -194,6 +207,12 @@ const AT = String.fromCharCode(64);
 const TO = [['yorkstreetstudios-board', 'googlegroups', 'com'], ['jackie', 'trifectacommunities', 'com']].map(([u, d, t]) => u + AT + d + '.' + t);
 const ROLES = ['Owner', 'Tenant', 'Agent or escrow', 'Contractor', 'Other'];
 const I = { // icon paths (24x24, stroke)
+  tap: 'M4 4l2.5 2.5M13.5 6.5a4.95 4.95 0 0 0-7 7M15 5L5 15M14 17v.01M10 16v.01M13 13v.01M16 10v.01M11 20v.01M17 14v.01M20 11v.01',
+  heat: 'M6 5v14M10 5v14M14 5v14M18 5v14M4 17h16M4 8h16',
+  roof: 'M3 11l9-7 9 7M5 9.5V20h14V9.5',
+  lift: 'M5 3h14v18H5zM12 3v18M6.5 11L8.5 8.5 10.5 11M13.5 13l2 2.5 2-2.5',
+  door: 'M6 21V4h12v17M3 21h18M14.5 12.5h.01',
+  dots: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12h.01M12 12h.01M16 12h.01',
   wrench: 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z',
   drop: 'M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z',
   box: 'M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73zM12 22V12M3.3 7L12 12l8.7-5M7.5 4.27l9 5.15',
@@ -202,26 +221,41 @@ const I = { // icon paths (24x24, stroke)
   key: 'M15.5 7.5l2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4M21 2l-9.6 9.6M7.5 22a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11z',
   search: 'M21 21l-4.3-4.3M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z'
 };
-const opt = (f, v) => { const o = (f.o || []).find(o => (Array.isArray(o) ? o[0] : o) === v); return Array.isArray(o) ? o[1] : (v || '').toLowerCase(); };
+const optObj = (f, v) => [...(f.o || []), ...(f.more || [])].find(o => (Array.isArray(o) ? o[0] : o.l ?? o) === v);
+const opt = (f, v) => { const o = optObj(f, v); return Array.isArray(o) ? o[1] : (o && o.p) || (v || '').toLowerCase(); };
 const longDate = d => d ? new Date(...d.split('-').map((n, i) => i === 1 ? n - 1 : +n)).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
 const shortDate = d => d ? new Date(...d.split('-').map((n, i) => i === 1 ? n - 1 : +n)).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '';
 const withLic = (who, lic) => who ? who + (lic ? ` (CA lic. #${lic.replace(/^#/, '')})` : '') : (lic ? `CA lic. #${lic.replace(/^#/, '')}` : '');
 
 const FORMS = [
   { id: 'maintenance', group: 'now', icon: I.wrench, title: 'Report a problem', subj: 'Maintenance issue',
-    blurb: 'Leaks, roof, freight elevator or common-area repairs.',
+    blurb: 'No hot water, no heat, leaks and other repairs.',
     fields: [
-      { id: 'urgency', l: 'How urgent is it?', t: 'select', o: ['Routine', 'Soon — within a few days', 'Urgent — active leak or damage'] },
-      { id: 'cat', l: 'What kind of issue?', t: 'select', o: [['Plumbing or leak', 'a plumbing or leak issue'], ['Roof or skylight', 'a roof or skylight issue'], ['Freight elevator', 'a freight elevator issue'], ['Entry, hallways or stairs', 'a common-area issue'], ['Something else', 'an issue']] },
-      { id: 'where', l: 'Where is it?', ph: 'Living room skylight, 2nd floor hallway, front entry', wide: 1 },
-      { id: 'what', l: 'What’s going on?', t: 'area', ph: 'What you’re seeing, when it started, and whether it’s getting worse', wide: 1 }],
+      { id: 'cat', l: 'What’s wrong?', t: 'cards', moreLabel: 'Something else',
+        o: [
+          { l: 'No hot water', s: 'Taps or shower running cold', i: 'tap', p: 'there’s no hot water', subj: 'No hot water' },
+          { l: 'No heat', s: 'Radiators not warming up', i: 'heat', p: 'there’s no heat', tail: ' — the radiators aren’t warming up', subj: 'No heat' },
+          { l: 'Leak or water damage', s: 'Dripping, pooling or a stain spreading', i: 'drop', p: 'there’s a leak', subj: 'Leak' }],
+        more: [
+          { l: 'Roof or skylight', i: 'roof', p: 'there’s a roof or skylight problem', subj: 'Roof or skylight issue' },
+          { l: 'Freight elevator', i: 'lift', p: 'there’s a problem with the freight elevator', subj: 'Freight elevator issue' },
+          { l: 'Entry, hallways or stairs', i: 'door', p: 'there’s a problem in the entry, hallways or stairs', subj: 'Common area issue' },
+          { l: 'Other', i: 'dots', p: 'there’s a maintenance problem', subj: 'Maintenance issue' }] },
+      { id: 'urgency', l: 'How urgent is it?', t: 'cards', after: 'cat', row: 1,
+        o: [
+          { l: 'Urgent', s: 'Happening now, causing damage or affecting neighbors' },
+          { l: 'Soon', s: 'Needs attention in the next few days' },
+          { l: 'Routine', s: 'Whenever it can be scheduled' }] },
+      { id: 'where', l: 'Where is it?', after: 'urgency', wide: 1,
+        ph: v => ({ 'No hot water': 'Kitchen and bathroom, or just the shower', 'No heat': 'Which rooms or radiators', 'Leak or water damage': 'Bathroom ceiling, under the kitchen sink, 2nd floor hallway' }[v.cat] || 'Living room skylight, 2nd floor hallway, front entry') },
+      { id: 'what', l: 'What’s going on?', t: 'area', after: 'urgency', wide: 1,
+        ph: v => ({ 'No hot water': 'When it started, whether it’s every tap, and how long you ran the water', 'No heat': 'Since when, whether any radiators warm up at all, any banging or hissing', 'Leak or water damage': 'Where the water seems to come from, how fast, and whether it’s still going' }[v.cat] || 'What you’re seeing, when it started, and whether it’s getting worse') }],
     attach: ['photos or video'],
-    build: (v, u, p) => {
-      const urgent = /^Urgent/.test(v.urgency || '');
-      const what = v.cat ? p('cat') : 'an issue';
-      return { prefix: urgent ? 'URGENT: ' : '',
-        lead: `${urgent ? 'This is urgent. ' : ''}I’d like to report ${what}${v.where ? ` at ${v.where}` : u ? ` at ${u}` : ''}.`,
-        details: [['Urgency', urgent ? '' : v.urgency]], para: ['Details', v.what] };
+    build: (v, u, p, o) => {
+      const urgent = v.urgency === 'Urgent';
+      return { prefix: urgent ? 'URGENT: ' : '', subj: o('cat') && o('cat').subj,
+        lead: `${urgent ? 'This is urgent. ' : ''}I’m writing to report that ${v.cat ? p('cat') : 'there’s a maintenance problem'}${u ? ` at ${u}` : ''}${(o('cat') || {}).tail || ''}.`,
+        details: [['Where', v.where], ['Urgency', urgent ? '' : v.urgency && `${v.urgency} — ${o('urgency').s.replace(/^./, c => c.toLowerCase())}`]], para: ['Details', v.what] };
     } },
   { id: 'water', group: 'now', icon: I.drop, title: 'Water shutoff', subj: 'Water shutoff request',
     blurb: 'Schedule a shutoff so neighbors get notice.',
@@ -306,7 +340,7 @@ const ALIAS = { maintenance: 'maintenance', leak: 'maintenance', repair: 'mainte
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const S = { form: null, vals: {}, att: {}, role: '' };
+const S = { form: null, vals: {}, att: {}, role: '', more: {} };
 const cur = () => FORMS.find(f => f.id === S.form);
 const store = { get() { try { return JSON.parse(localStorage.getItem('yss-me') || 'null'); } catch (e) { return null; } },
   set(v) { try { v ? localStorage.setItem('yss-me', JSON.stringify(v)) : localStorage.removeItem('yss-me'); } catch (e) {} } };
@@ -318,23 +352,35 @@ function renderRoles() {
   $('roles').innerHTML = ROLES.map(r => `<button type="button" class="chip" aria-pressed="${S.role === r}" data-role="${esc(r)}">${esc(r)}</button>`).join('');
 }
 
+const svgIcon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+function cardsHTML(f, val) {
+  const btn = (o, sm) => `<button type="button" class="opt${sm ? ' sm' : ''}" data-k="${f.id}" data-v="${esc(o.l)}" aria-pressed="${o.l === val}">${o.i ? `<span class="ico">${svgIcon(I[o.i])}</span>` : ''}<span class="ot"><b>${esc(o.l)}</b>${o.s ? `<small>${esc(o.s)}</small>` : ''}</span></button>`;
+  const more = f.more || [], open = S.more[f.id] || more.some(o => o.l === val);
+  return `<div class="fld wide" data-q="${f.id}"><span class="q">${esc(f.l)}</span>
+    <div class="opts${f.row ? ' row' : ''}">${f.o.map(o => btn(o)).join('')}</div>
+    ${more.length ? (open ? `<div class="opts more">${more.map(o => btn(o, 1)).join('')}</div>` : `<button type="button" class="moreBtn" data-more="${f.id}">${esc(f.moreLabel || 'More')}…</button>`) : ''}</div>`;
+}
 function fieldHTML(f, v) {
   const id = 'f-' + f.id, val = v[f.id] ?? f.value ?? '';
+  if (f.t === 'cards') return cardsHTML(f, val);
+  if (typeof f.ph === 'function') f = { ...f, ph: f.ph(v) };
   let c;
   if (f.t === 'select') c = `<select id="${id}" data-k="${f.id}"><option value="">Choose…</option>${f.o.map(o => { const l = Array.isArray(o) ? o[0] : o; return `<option${l === val ? ' selected' : ''}>${esc(l)}</option>`; }).join('')}</select>`;
   else if (f.t === 'area') c = `<textarea id="${id}" data-k="${f.id}" rows="3" placeholder="${esc(f.ph || '')}">${esc(val)}</textarea>`;
   else c = `<input type="${f.t === 'date' ? 'date' : 'text'}" id="${id}" data-k="${f.id}" value="${esc(val)}" placeholder="${esc(f.ph || '')}">`;
-  return `<label class="fld${f.wide ? ' wide' : ''}" for="${id}"><span>${esc(f.l)}</span>${c}</label>`;
+  return `<label class="fld${f.wide ? ' wide' : ''}" for="${id}" data-q="${f.id}"><span>${esc(f.l)}</span>${c}</label>`;
 }
 
 function renderDetails() {
   const f = cur(), v = S.vals[f.id] || (S.vals[f.id] = {});
   f.fields.forEach(x => { if (x.value && v[x.id] == null) v[x.id] = x.value; });
   $('s2title').textContent = f.title;
-  $('topicFields').innerHTML = f.fields.map(x => fieldHTML(x, v)).join('');
-  $('attachWrap').hidden = !f.attach;
+  const shown = f.fields.filter(x => !x.after || v[x.after]);
+  const revealed = shown.length === f.fields.length;
+  $('topicFields').innerHTML = shown.map(x => fieldHTML(x, v)).join('');
+  $('attachWrap').hidden = !f.attach || !revealed;
   $('attachList').innerHTML = (f.attach || []).map((a, i) => `<label class="check"><input type="checkbox" data-att="${i}"${S.att[f.id + i] ? ' checked' : ''}> ${esc(a.replace(/^./, c => c.toUpperCase()))}</label>`).join('');
-  $('topicNote').hidden = !f.note;
+  $('topicNote').hidden = !f.note || !revealed;
   $('topicNote').innerHTML = f.note || '';
 }
 
@@ -346,7 +392,8 @@ function compose() {
   const f = cur(), v = S.vals[f.id] || {}, m = me(), u = unitLabel(m.unit);
   const T = k => (v[k] || '').trim();
   const vt = Object.fromEntries(f.fields.map(x => [x.id, T(x.id)]));
-  const r = f.build(vt, u, k => opt(f.fields.find(x => x.id === k), vt[k]));
+  const fd = k => f.fields.find(x => x.id === k);
+  const r = f.build(vt, u, k => opt(fd(k), vt[k]), k => optObj(fd(k), vt[k]));
   const L = ['Hi YSS Board and management team,', '', r.lead];
   const det = (r.details || []).filter(d => d[1]);
   if (det.length) { L.push(''); det.forEach(([l, x]) => L.push(`${l}: ${x}`)); }
@@ -355,7 +402,7 @@ function compose() {
   if (att.length) L.push('', `Attached: ${att.join(', ')}.`);
   L.push('', 'Thanks,');
   [m.name, [u, m.role].filter(Boolean).join(' · '), [m.email, m.phone].filter(Boolean).join(' · ')].filter(Boolean).forEach(x => L.push(x));
-  const subject = (r.prefix || '') + [f.subj, u, r.when].filter(Boolean).join(' · ');
+  const subject = (r.prefix || '') + [r.subj || f.subj, u, r.when].filter(Boolean).join(' · ');
   return { subject, body: L.join('\n'), att, anon: !u && !m.name };
 }
 
@@ -403,8 +450,16 @@ function route() {
 window.addEventListener('popstate', route);
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-form],[data-go],[data-role]');
+  const t = e.target.closest('[data-form],[data-go],[data-role],[data-v],[data-more]');
   if (!t) return;
+  if (t.dataset.v != null) {
+    const f = cur(), k = t.dataset.k, v = S.vals[f.id], first = !v[k];
+    v[k] = t.dataset.v; renderDetails();
+    const i = f.fields.findIndex(x => x.id === k), next = f.fields[i + 1];
+    if (first && next) { const el = document.querySelector(`[data-q="${next.id}"]`); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    return;
+  }
+  if (t.dataset.more) { S.more[t.dataset.more] = true; renderDetails(); return; }
   if (t.dataset.form) { S.form = t.dataset.form; go(2); }
   else if (t.dataset.go) goBack(+t.dataset.go);
   else if (t.dataset.role) { S.role = S.role === t.dataset.role ? '' : t.dataset.role; renderRoles(); }
