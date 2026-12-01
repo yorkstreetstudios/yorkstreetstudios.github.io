@@ -56,6 +56,8 @@ input[type=text],input[type=email],input[type=tel],input[type=date],select,texta
 textarea{resize:vertical;line-height:1.5}
 input:focus,select:focus,textarea:focus{border-color:var(--brick);outline:none}
 .fld>.q{display:block;font-size:17px;font-weight:700;margin-bottom:10px}
+.err{margin:-4px 0 10px;font-size:15px;font-weight:600;color:light-dark(#b3261e,#ff9b8f)}
+.bad .opt{border-color:light-dark(#e3a39c,#7a3b33)}
 [data-q]+[data-q] .q{margin-top:8px}
 .opts{display:grid;gap:10px}.opts.row{grid-template-columns:repeat(3,minmax(0,1fr))}.opts.more{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
 .opt{display:flex;gap:14px;align-items:center;text-align:left;font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;min-height:68px;cursor:pointer;transition:border-color .15s,background .15s}
@@ -231,7 +233,7 @@ const FORMS = [
   { id: 'maintenance', group: 'now', icon: I.wrench, title: 'Report a problem', subj: 'Maintenance issue',
     blurb: 'No hot water, no heat, leaks and other repairs.',
     fields: [
-      { id: 'cat', l: 'What’s wrong?', t: 'cards', moreLabel: 'Something else',
+      { id: 'cat', l: 'What’s wrong?', t: 'cards', moreLabel: 'Something else', req: 'Pick what’s wrong to continue. If it isn’t listed, choose Other.',
         o: [
           { l: 'No hot water', s: 'Taps or shower running cold', i: 'tap', p: 'there’s no hot water', subj: 'No hot water' },
           { l: 'No heat', s: 'Radiators not warming up', i: 'heat', p: 'there’s no heat', tail: ' — the radiators aren’t warming up', subj: 'No heat' },
@@ -240,7 +242,7 @@ const FORMS = [
           { l: 'Roof or skylight', i: 'roof', p: 'there’s a roof or skylight problem', subj: 'Roof or skylight issue' },
           { l: 'Freight elevator', i: 'lift', p: 'there’s a problem with the freight elevator', subj: 'Freight elevator issue' },
           { l: 'Entry, hallways or stairs', i: 'door', p: 'there’s a problem in the entry, hallways or stairs', subj: 'Common area issue' },
-          { l: 'Other', i: 'dots', p: 'there’s a maintenance problem', subj: 'Maintenance issue' }] },
+          { l: 'Other', i: 'dots', p: 'there’s a maintenance issue', subj: 'Maintenance issue' }] },
       { id: 'urgency', l: 'How urgent is it?', t: 'cards', after: 'cat', row: 1,
         o: [
           { l: 'Urgent', s: 'Happening now, causing damage or affecting neighbors' },
@@ -253,8 +255,8 @@ const FORMS = [
     attach: ['photos or video'],
     build: (v, u, p, o) => {
       const urgent = v.urgency === 'Urgent';
-      return { prefix: urgent ? 'URGENT: ' : '', subj: o('cat') && o('cat').subj,
-        lead: `${urgent ? 'This is urgent. ' : ''}I’m writing to report that ${v.cat ? p('cat') : 'there’s a maintenance problem'}${u ? ` at ${u}` : ''}${(o('cat') || {}).tail || ''}.`,
+      return { prefix: urgent ? 'URGENT: ' : '', subj: o('cat') && o('cat').subj, from: 1,
+        lead: `${urgent ? 'This is urgent. ' : ''}I’m writing to report that ${v.cat ? p('cat') : 'there’s a maintenance issue'}${(o('cat') || {}).tail || ''}.`,
         details: [['Where', v.where], ['Urgency', urgent ? '' : v.urgency && `${v.urgency} — ${o('urgency').s.replace(/^./, c => c.toLowerCase())}`]], para: ['Details', v.what] };
     } },
   { id: 'water', group: 'now', icon: I.drop, title: 'Water shutoff', subj: 'Water shutoff request',
@@ -355,8 +357,8 @@ function renderRoles() {
 const svgIcon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 function cardsHTML(f, val) {
   const btn = (o, sm) => `<button type="button" class="opt${sm ? ' sm' : ''}" data-k="${f.id}" data-v="${esc(o.l)}" aria-pressed="${o.l === val}">${o.i ? `<span class="ico">${svgIcon(I[o.i])}</span>` : ''}<span class="ot"><b>${esc(o.l)}</b>${o.s ? `<small>${esc(o.s)}</small>` : ''}</span></button>`;
-  const more = f.more || [], open = S.more[f.id] || more.some(o => o.l === val);
-  return `<div class="fld wide" data-q="${f.id}"><span class="q">${esc(f.l)}</span>
+  const more = f.more || [], err = S.err === f.id, open = err || S.more[f.id] || more.some(o => o.l === val);
+  return `<div class="fld wide${err ? ' bad' : ''}" data-q="${f.id}"><span class="q">${esc(f.l)}</span>${err ? `<p class="err" role="alert">${esc(f.req)}</p>` : ''}
     <div class="opts${f.row ? ' row' : ''}">${f.o.map(o => btn(o)).join('')}</div>
     ${more.length ? (open ? `<div class="opts more">${more.map(o => btn(o, 1)).join('')}</div>` : `<button type="button" class="moreBtn" data-more="${f.id}">${esc(f.moreLabel || 'More')}…</button>`) : ''}</div>`;
 }
@@ -402,7 +404,7 @@ function compose() {
   if (att.length) L.push('', `Attached: ${att.join(', ')}.`);
   L.push('', 'Thanks,');
   [m.name, [u, m.role].filter(Boolean).join(' · '), [m.email, m.phone].filter(Boolean).join(' · ')].filter(Boolean).forEach(x => L.push(x));
-  const subject = (r.prefix || '') + [r.subj || f.subj, u, r.when].filter(Boolean).join(' · ');
+  const subject = (r.prefix || '') + [r.subj || f.subj, u && (r.from ? `from ${u}` : u), r.when].filter(Boolean).join(' · ');
   return { subject, body: L.join('\n'), att, anon: !u && !m.name };
 }
 
@@ -418,8 +420,10 @@ function renderReview() {
   $('whoHint').hidden = !mail.anon;
 }
 
+const missing = () => { const f = cur(), v = (f && S.vals[f.id]) || {}; return f && f.fields.find(x => x.req && !v[x.id]); };
 function show(n) {
   if (n > 1 && !cur()) n = 1;
+  if (n === 3 && missing()) n = 2;
   [1, 2, 3].forEach(i => $('s' + i).hidden = i !== n);
   if (n === 2) renderDetails();
   if (n === 3) {
@@ -454,20 +458,29 @@ document.addEventListener('click', e => {
   if (!t) return;
   if (t.dataset.v != null) {
     const f = cur(), k = t.dataset.k, v = S.vals[f.id], first = !v[k];
-    v[k] = t.dataset.v; renderDetails();
+    v[k] = t.dataset.v; if (S.err === k) S.err = ''; renderDetails();
     const i = f.fields.findIndex(x => x.id === k), next = f.fields[i + 1];
     if (first && next) { const el = document.querySelector(`[data-q="${next.id}"]`); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     return;
   }
   if (t.dataset.more) { S.more[t.dataset.more] = true; renderDetails(); return; }
-  if (t.dataset.form) { S.form = t.dataset.form; go(2); }
+  if (t.dataset.form) { S.form = t.dataset.form; S.err = ''; go(2); }
   else if (t.dataset.go) goBack(+t.dataset.go);
   else if (t.dataset.role) { S.role = S.role === t.dataset.role ? '' : t.dataset.role; renderRoles(); }
 });
 $('topicFields').addEventListener('input', e => { const k = e.target.dataset.k; if (k) S.vals[S.form][k] = e.target.value; });
 $('attachList').addEventListener('change', e => { if (e.target.dataset.att != null) S.att[S.form + e.target.dataset.att] = e.target.checked; });
 $('me-phone').addEventListener('blur', e => { e.target.value = fmtPhone(e.target.value); });
-$('toReview').addEventListener('click', () => go(3));
+$('toReview').addEventListener('click', () => {
+  const m = missing();
+  if (m) {
+    S.err = m.id; renderDetails();
+    const el = document.querySelector(`[data-q="${m.id}"]`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  go(3);
+});
 
 $('copy').addEventListener('click', async () => {
   const btn = $('copy'), text = mail.body;
