@@ -248,8 +248,12 @@ const FORMS = [
           { l: 'Urgent', s: 'Happening now, causing damage or affecting neighbors' },
           { l: 'Soon', s: 'Needs attention in the next few days' },
           { l: 'Routine', s: 'Whenever it can be scheduled' }] },
-      { id: 'where', l: 'Where is it?', after: 'urgency', wide: 1,
-        ph: v => ({ 'No hot water': 'Kitchen and bathroom, or just the shower', 'No heat': 'Which rooms or radiators', 'Leak or water damage': 'Bathroom ceiling, under the kitchen sink, 2nd floor hallway' }[v.cat] || 'Living room skylight, 2nd floor hallway, front entry') },
+      { id: 'scope', l: 'Where is it?', t: 'seg', after: 'urgency', value: 'mine',
+        o: [{ v: 'mine', l: () => { const u = unitLabel($('me-unit').value.trim()); return u ? `In my unit (${u})` : 'In my unit'; } }, { v: 'else', l: 'Somewhere else in the building' }] },
+      { id: 'where', after: 'urgency', wide: 1,
+        l: v => v.scope === 'else' ? 'Where exactly?' : 'Which room? (optional)',
+        ph: v => v.scope === 'else' ? '2nd floor hallway, roof, front entry, laundry room'
+          : ({ 'No hot water': 'Kitchen and bathroom, or just the shower', 'No heat': 'Which rooms or radiators', 'Leak or water damage': 'Bathroom ceiling, under the kitchen sink' }[v.cat] || 'Kitchen, bathroom, living room skylight') },
       { id: 'what', l: 'What’s going on?', t: 'area', after: 'urgency', wide: 1,
         ph: v => ({ 'No hot water': 'When it started, whether it’s every tap, and how long you ran the water', 'No heat': 'Since when, whether any radiators warm up at all, any banging or hissing', 'Leak or water damage': 'Where the water seems to come from, how fast, and whether it’s still going' }[v.cat] || 'What you’re seeing, when it started, and whether it’s getting worse') }],
     attach: ['photos or video'],
@@ -257,7 +261,7 @@ const FORMS = [
       const urgent = v.urgency === 'Urgent';
       return { prefix: urgent ? 'URGENT: ' : '', subj: o('cat') && o('cat').subj, from: 1,
         lead: `${urgent ? 'This is urgent. ' : ''}I’m writing to report that ${v.cat ? p('cat') : 'there’s a maintenance issue'}${(o('cat') || {}).tail || ''}.`,
-        details: [['Where', v.where], ['Urgency', urgent ? '' : v.urgency && `${v.urgency} — ${o('urgency').s.replace(/^./, c => c.toLowerCase())}`]], para: ['Details', v.what] };
+        details: [['Where', v.scope === 'else' ? (v.where || 'Elsewhere in the building') : [u || 'In my unit', v.where].filter(Boolean).join(' — ')], ['Urgency', urgent ? '' : v.urgency && `${v.urgency} — ${o('urgency').s.replace(/^./, c => c.toLowerCase())}`]], para: ['Details', v.what] };
     } },
   { id: 'water', group: 'now', icon: I.drop, title: 'Water shutoff', subj: 'Water shutoff request',
     blurb: 'Schedule a shutoff so neighbors get notice.',
@@ -365,7 +369,9 @@ function cardsHTML(f, val) {
 function fieldHTML(f, v) {
   const id = 'f-' + f.id, val = v[f.id] ?? f.value ?? '';
   if (f.t === 'cards') return cardsHTML(f, val);
+  if (f.t === 'seg') return `<div class="fld wide" data-q="${f.id}"><span class="q">${esc(f.l)}</span><div class="chips">${f.o.map(o => `<button type="button" class="chip" data-k="${f.id}" data-v="${esc(o.v)}" aria-pressed="${o.v === val}">${esc(typeof o.l === 'function' ? o.l() : o.l)}</button>`).join('')}</div></div>`;
   if (typeof f.ph === 'function') f = { ...f, ph: f.ph(v) };
+  if (typeof f.l === 'function') f = { ...f, l: f.l(v) };
   let c;
   if (f.t === 'select') c = `<select id="${id}" data-k="${f.id}"><option value="">Choose…</option>${f.o.map(o => { const l = Array.isArray(o) ? o[0] : o; return `<option${l === val ? ' selected' : ''}>${esc(l)}</option>`; }).join('')}</select>`;
   else if (f.t === 'area') c = `<textarea id="${id}" data-k="${f.id}" rows="3" placeholder="${esc(f.ph || '')}">${esc(val)}</textarea>`;
@@ -470,6 +476,7 @@ document.addEventListener('click', e => {
 });
 $('topicFields').addEventListener('input', e => { const k = e.target.dataset.k; if (k) S.vals[S.form][k] = e.target.value; });
 $('attachList').addEventListener('change', e => { if (e.target.dataset.att != null) S.att[S.form + e.target.dataset.att] = e.target.checked; });
+$('me-unit').addEventListener('input', () => { if (!$('s2').hidden && cur() && cur().fields.some(x => x.t === 'seg')) renderDetails(); });
 $('me-phone').addEventListener('blur', e => { e.target.value = fmtPhone(e.target.value); });
 $('toReview').addEventListener('click', () => {
   const m = missing();
