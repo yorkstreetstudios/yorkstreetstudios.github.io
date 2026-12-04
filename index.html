@@ -105,15 +105,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--brick);outline:none}
 <header class="mast">
   <svg viewBox="0 0 520 240" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
     <defs>
-      <pattern id="pane" width="12" height="12" patternUnits="userSpaceOnUse">
-        <rect width="12" height="12" class="gl"/><path d="M0 .8H12M.8 0V12" stroke="#16181b" stroke-width="1.6"/>
-      </pattern>
-      <pattern id="paneLit" width="12" height="12" patternUnits="userSpaceOnUse">
-        <rect width="12" height="12" class="gl lit"/><path d="M0 .8H12M.8 0V12" stroke="#16181b" stroke-width="1.6"/>
-      </pattern>
+      <pattern id="pane" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" class="gl"/></pattern>
+      <pattern id="paneLit" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" class="gl lit"/></pattern>
       <linearGradient id="glare" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
-      <g id="win"><rect width="100" height="40" fill="url(#pane)"/><rect width="100" height="40" fill="url(#glare)"/><rect width="100" height="40" fill="none" stroke="#16181b" stroke-width="3"/></g>
-      <g id="winLit"><rect width="100" height="40" fill="url(#paneLit)"/><rect width="100" height="40" fill="url(#glare)"/><rect width="100" height="40" fill="none" stroke="#16181b" stroke-width="3"/></g>
+      <g id="win"><rect width="100" height="40" fill="url(#pane)"/><rect width="100" height="40" fill="url(#glare)"/><path d="M12.5 0v40M25 0v40M37.5 0v40M50 0v40M62.5 0v40M75 0v40M87.5 0v40M0 13.33h100M0 26.67h100" stroke="#16181b" stroke-width="1.6"/><rect width="100" height="40" fill="none" stroke="#16181b" stroke-width="3"/></g>
+      <g id="winLit"><rect width="100" height="40" fill="url(#paneLit)"/><rect width="100" height="40" fill="url(#glare)"/><path d="M12.5 0v40M25 0v40M37.5 0v40M50 0v40M62.5 0v40M75 0v40M87.5 0v40M0 13.33h100M0 26.67h100" stroke="#16181b" stroke-width="1.6"/><rect width="100" height="40" fill="none" stroke="#16181b" stroke-width="3"/></g>
       <pattern id="shopF" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" class="sh"/></pattern>
       <pattern id="shopL" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" class="sh lit"/></pattern>
       <g id="shop"><rect width="100" height="46" fill="url(#shopF)"/><path d="M33 0v46M66 0v46" stroke="#16181b" stroke-width="2"/><rect width="100" height="46" fill="none" stroke="#16181b" stroke-width="3"/></g>
