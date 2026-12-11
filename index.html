@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>York Street Studios</title>
+<meta name="description" content="The homeowners association for York Street Studios, 2711 18th Street, San Francisco.">
+<link rel="canonical" href="https://ysshoa.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="York Street Studios">
+<meta property="og:title" content="York Street Studios">
+<meta property="og:description" content="The homeowners association for York Street Studios, 2711 18th Street, San Francisco.">
+<meta property="og:url" content="https://ysshoa.com/">
+<meta property="og:image" content="https://ysshoa.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Building requests: an illustration of the York Street Studios building">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f6f3ef">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, neighbourly, quick — a note to the board, not a government form
+   IDEA: an architect's directory board for a converted factory: hairline rules, steel-black frames
+   PICTURE: the building itself (rose stucco, black steel grid windows) framed like a window, day and night
+   COLOUR and TYPE: warm off-white, steel ink, brick-rose accent; IBM Plex Sans
+   LAYOUT: thin top bar, text-and-picture hero, ruled topic list, one step at a time */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f3ef,#141312);--card:light-dark(#fff,#1d1b19);--ink:light-dark(#16181b,#eeeae4);
+  --muted:light-dark(#5d554e,#a69d93);--line:light-dark(#ddd5cc,#38322d);--rule:light-dark(#cfc6bd,#3d3631);--soft:light-dark(#efe9e3,#24211e);
+  --brick:light-dark(#a4493b,#f2a08c);--sel:light-dark(#f6e9e4,#3a241d);
+  --warn:light-dark(#fff6e0,#2f2717);--warnLine:light-dark(#ecd28f,#6b5726)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans',system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding-inline:clamp(20px,4vw,32px)}
+.top{border-bottom:1px solid var(--ink)}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:16px;font-weight:600;font-size:16px}
+.top svg{flex:none;width:26px;height:26px}
+.hero{border-bottom:1px solid var(--ink)}
+.hero .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(28px,5vw,56px);padding-block:clamp(36px,6vw,64px)}
+.htext{flex:1 1 340px}
+h1{font-size:clamp(36px,6vw,52px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.htext p:last-child{margin:18px 0 0;font-size:18px;line-height:1.55;color:var(--muted);max-width:32em;text-wrap:pretty}
+.mast{flex:1 1 320px;max-width:420px;margin-inline:auto}
+.mast svg{display:block;width:100%;height:auto}
+.mast .ground{stroke:var(--ink)}
+.mast .wl,.mast .cl{fill:light-dark(#c27064,#6e3b34)}
+.mast .ln{stroke:light-dark(#8a4238,#3d1f1b)}.mast .gl{fill:light-dark(#5d7f9e,#1f2a38)}.mast .gl.lit{fill:light-dark(#5d7f9e,#f2c46a)}
+.mast .sh{fill:light-dark(#2c3640,#151b22)}.mast .sh.lit{fill:light-dark(#2c3640,#e9b45c)}
+
+.next{padding-block:clamp(32px,5vw,48px) 64px}
+.next p{margin:0 0 18px;color:var(--muted);max-width:34em;text-wrap:pretty}
+.btn{display:inline-flex;align-items:center;gap:10px;font:inherit;font-weight:600;font-size:16px;border-radius:4px;padding:13px 22px;min-height:48px;text-decoration:none;background:var(--ink);color:var(--bg);transition:background .2s}
+.btn:hover{background:var(--brick);color:#fff}
+.btn:focus-visible{outline:3px solid color-mix(in srgb,var(--brick) 45%,transparent);outline-offset:2px}
+@media(max-width:600px){.mast{max-width:320px}.btn{width:100%;justify-content:center}}
+</style>
+<script>
+// Older links (ysshoa.com/?form=water, ysshoa.com/#water) belong to the contact page now.
+if (/[?&](form|unit|topic)=/.test(location.search) || location.hash.length > 1) location.replace('contact/' + location.search + location.hash);
+</script>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 1v24M1 13h24" stroke="currentColor" stroke-width="2"/><rect x="14" y="2" width="10" height="10" fill="var(--brick)"/></svg>
+  York Street Studios
+</div></div>
+<header class="hero"><div class="wrap">
+  <div class="htext">
+    <h1>York Street Studios</h1>
+    <p>A former See’s Candies factory at 2711 18th Street, San Francisco.</p>
+  </div>
+  <div class="mast">
+  <svg viewBox="0 0 420 262" role="img" aria-label="Illustration of the York Street Studios building">
+    <defs>
+      <pattern id="pane" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" class="gl"/></pattern>
+      <pattern id="paneLit" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" class="gl lit"/></pattern>
+      <pattern id="shopF" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" class="sh"/></pattern>
+      <pattern id="shopL" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" class="sh lit"/></pattern>
+      <linearGradient id="glare" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <g id="win"><rect width="104" height="52" fill="url(#pane)"/><rect width="104" height="52" fill="url(#glare)"/><path d="M13 0v52M26 0v52M39 0v52M52 0v52M65 0v52M78 0v52M91 0v52M0 17.33h104M0 34.67h104" stroke="#16181b" stroke-width="1.6"/><rect width="104" height="52" fill="none" stroke="#16181b" stroke-width="3"/></g>
+      <g id="winLit"><rect width="104" height="52" fill="url(#paneLit)"/><rect width="104" height="52" fill="url(#glare)"/><path d="M13 0v52M26 0v52M39 0v52M52 0v52M65 0v52M78 0v52M91 0v52M0 17.33h104M0 34.67h104" stroke="#16181b" stroke-width="1.6"/><rect width="104" height="52" fill="none" stroke="#16181b" stroke-width="3"/></g>
+      <g id="shop"><rect width="104" height="52" fill="url(#shopF)"/><path d="M34.67 0v52M69.33 0v52" stroke="#16181b" stroke-width="2"/><rect width="104" height="52" fill="none" stroke="#16181b" stroke-width="3"/></g>
+      <g id="shopLit"><rect width="104" height="52" fill="url(#shopL)"/><path d="M34.67 0v52M69.33 0v52" stroke="#16181b" stroke-width="2"/><rect width="104" height="52" fill="none" stroke="#16181b" stroke-width="3"/></g>
+    </defs>
+    <rect x="10" y="32" width="400" height="224" class="wl"/>
+    <rect x="4" y="20" width="412" height="14" class="cl"/>
+    <path d="M4 34h412" stroke-width="3" class="ln"/>
+    <path d="M10 116h400M10 184h400" stroke-width="2" opacity=".6" class="ln"/>
+    <g fill="#2f6fb5" stroke="#d9b45a" stroke-width="1.5"><circle cx="84" cy="46" r="4.5"/><circle cx="210" cy="46" r="4.5"/><circle cx="336" cy="46" r="4.5"/></g>
+    <use href="#winLit" x="32" y="58"/><use href="#win" x="158" y="58"/><use href="#winLit" x="284" y="58"/>
+    <use href="#win" x="32" y="126"/><use href="#winLit" x="158" y="126"/><use href="#win" x="284" y="126"/>
+    <use href="#shop" x="32" y="196"/><use href="#shopLit" x="158" y="196"/><use href="#shop" x="284" y="196"/>
+    <path d="M0 257h420" stroke-width="2" class="ground"/>
+  </svg>
+  </div>
+</div></header>
+
+<main class="wrap next">
+  <p>Need a repair, planning a move or a water shutoff, or updating your contact details? Send a note to the HOA board and building management.</p>
+  <a class="btn" href="contact/">Get in Touch <span aria-hidden="true">→</span></a>
+</main>
+</body>
+</html>
